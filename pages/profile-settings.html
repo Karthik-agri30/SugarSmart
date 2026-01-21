@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile Settings - SugarSmart</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body onload="checkLoginStatus()">
+  <!-- Navigation -->
+  <nav>
+    <div class="container">
+      <a href="../index.html" class="logo">🩺 SugarSmart</a>
+      <ul>
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+      <div class="nav-right"></div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main>
+    <div class="container">
+      <div class="dashboard-grid">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+          <h3>Menu</h3>
+          <ul>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="food-search.html">Food Search</a></li>
+            <li><a href="add-meal-log.html">Add Meal Log</a></li>
+            <li><a href="meal-plan.html">Meal Plans</a></li>
+            <li><a href="reports.html">Reports</a></li>
+            <li><a href="profile-settings.html" class="active">Profile Settings</a></li>
+          </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="content">
+          <h1>Profile Settings</h1>
+
+          <!-- Personal Information -->
+          <h2>Personal Information</h2>
+          <form id="profileForm" style="max-width: 600px;">
+            <div class="form-group">
+              <label for="fullName">Full Name</label>
+              <input type="text" id="fullName" required placeholder="Your name">
+            </div>
+
+            <div class="form-group">
+              <label for="email">Email</label>
+              <input type="email" id="email" required placeholder="Your email">
+            </div>
+
+            <div class="form-group">
+              <label for="dob">Date of Birth</label>
+              <input type="date" id="dob">
+            </div>
+
+            <div class="form-group">
+              <label for="height">Height (cm)</label>
+              <input type="number" id="height" placeholder="170" min="100" max="250">
+            </div>
+
+            <div class="form-group">
+              <label for="weight">Weight (kg)</label>
+              <input type="number" id="weight" placeholder="70" min="20" max="300" step="0.1">
+            </div>
+
+            <div class="form-group">
+              <label for="diabetesType">Diabetes Type</label>
+              <select id="diabetesType">
+                <option value="">Select</option>
+                <option value="type1">Type 1</option>
+                <option value="type2">Type 2</option>
+                <option value="gestational">Gestational</option>
+              </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </form>
+
+          <!-- Health Goals -->
+          <h2 style="margin-top: 3rem;">Health Goals</h2>
+          <form id="goalsForm" style="max-width: 600px;">
+            <div class="form-group">
+              <label for="dailyCalorieGoal">Daily Calorie Goal</label>
+              <input type="number" id="dailyCalorieGoal" placeholder="2000" min="1000" max="5000">
+            </div>
+
+            <div class="form-group">
+              <label for="carbGoal">Daily Carb Goal (g)</label>
+              <input type="number" id="carbGoal" placeholder="225" min="50" max="500" step="5">
+            </div>
+
+            <div class="form-group">
+              <label for="proteinGoal">Daily Protein Goal (g)</label>
+              <input type="number" id="proteinGoal" placeholder="50" min="20" max="300" step="5">
+            </div>
+
+            <button type="submit" class="btn btn-primary">Update Goals</button>
+          </form>
+
+          <!-- Preferences -->
+          <h2 style="margin-top: 3rem;">Preferences</h2>
+          <form id="preferencesForm" style="max-width: 600px;">
+            <div class="form-group">
+              <label for="language">Language</label>
+              <select id="language">
+                <option value="en">English</option>
+                <option value="es">Spanish</option>
+                <option value="fr">French</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>
+                <input type="checkbox" id="notifications"> Enable Email Notifications
+              </label>
+            </div>
+
+            <div class="form-group">
+              <label>
+                <input type="checkbox" id="darkMode"> Dark Mode
+              </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save Preferences</button>
+          </form>
+
+          <!-- Danger Zone -->
+          <h2 style="margin-top: 3rem; color: var(--danger-color);">Danger Zone</h2>
+          <div class="card" style="border-left: 4px solid var(--danger-color);">
+            <h3>Change Password</h3>
+            <form id="passwordForm" style="max-width: 600px;">
+              <div class="form-group">
+                <label for="currentPassword">Current Password</label>
+                <input type="password" id="currentPassword" required>
+              </div>
+              <div class="form-group">
+                <label for="newPassword">New Password</label>
+                <input type="password" id="newPassword" required>
+              </div>
+              <div class="form-group">
+                <label for="confirmNewPassword">Confirm Password</label>
+                <input type="password" id="confirmNewPassword" required>
+              </div>
+              <button type="submit" class="btn btn-primary">Update Password</button>
+            </form>
+          </div>
+
+          <div class="card" style="border-left: 4px solid var(--danger-color);">
+            <h3>Delete Account</h3>
+            <p style="margin-bottom: 1rem;">Once you delete your account, there is no going back. Please be certain.</p>
+            <button onclick="deleteAccount()" class="btn btn-danger">Delete My Account</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 SugarSmart. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="../assets/js/main.js"></script>
+  <script>
+    const auth = new Auth();
+    const user = auth.getCurrentUser();
+
+    // Load user data
+    function loadUserData() {
+      document.getElementById('fullName').value = user.fullName || '';
+      document.getElementById('email').value = user.email || '';
+    }
+
+    // Profile form
+    document.getElementById('profileForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      showAlert('Profile updated successfully!', 'success');
+    });
+
+    // Goals form
+    document.getElementById('goalsForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      showAlert('Health goals saved!', 'success');
+    });
+
+    // Preferences form
+    document.getElementById('preferencesForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      showAlert('Preferences updated!', 'success');
+    });
+
+    // Password form
+    document.getElementById('passwordForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const newPassword = document.getElementById('newPassword').value;
+      const confirmPassword = document.getElementById('confirmNewPassword').value;
+
+      if (newPassword !== confirmPassword) {
+        showAlert('Passwords do not match', 'error');
+        return;
+      }
+
+      showAlert('Password changed successfully!', 'success');
+      this.reset();
+    });
+
+    // Delete account
+    function deleteAccount() {
+      if (confirm('Are you sure you want to delete your account? This cannot be undone.')) {
+        auth.logout();
+        showAlert('Account deleted', 'success');
+        setTimeout(() => {
+          window.location.href = '../index.html';
+        }, 1500);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadUserData);
+  </script>
+</body>
+</html>

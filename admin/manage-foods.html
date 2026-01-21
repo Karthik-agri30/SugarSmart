@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Foods - SugarSmart</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <script src="../assets/js/main.js"></script>
+  <script>
+    const auth = new Auth();
+    if (!auth.isLoggedIn() || auth.getCurrentUser().role !== 'admin') {
+      window.location.href = 'admin-login.html';
+    }
+  </script>
+
+  <!-- Navigation -->
+  <nav>
+    <div class="container">
+      <a href="../index.html" class="logo">🩺 SugarSmart</a>
+      <ul>
+        <li><a href="../index.html">Home</a></li>
+        <li style="color: var(--warning-color);"><strong>Admin Panel</strong></li>
+      </ul>
+      <div class="nav-right"></div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main>
+    <div class="container">
+      <div class="dashboard-grid">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+          <h3>Admin Menu</h3>
+          <ul>
+            <li><a href="admin-dashboard.html">Dashboard</a></li>
+            <li><a href="manage-foods.html" class="active">Manage Foods</a></li>
+            <li><a href="manage-users.html">Manage Users</a></li>
+            <li><a href="manage-plans.html">Manage Plans</a></li>
+          </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="content">
+          <h1>Manage Food Items</h1>
+
+          <!-- Add Food Form -->
+          <h2>Add New Food</h2>
+          <form id="addFoodForm" style="max-width: 600px; margin-bottom: 2rem;">
+            <div class="form-group">
+              <label for="foodName">Food Name</label>
+              <input type="text" id="foodName" required placeholder="E.g., Grilled Chicken">
+            </div>
+            <div class="form-group">
+              <label for="foodCalories">Calories (per 100g)</label>
+              <input type="number" id="foodCalories" required placeholder="165" min="0">
+            </div>
+            <div class="form-group">
+              <label for="foodCarbs">Carbohydrates (g)</label>
+              <input type="number" id="foodCarbs" required placeholder="0" min="0" step="0.1">
+            </div>
+            <div class="form-group">
+              <label for="foodProtein">Protein (g)</label>
+              <input type="number" id="foodProtein" required placeholder="31" min="0" step="0.1">
+            </div>
+            <div class="form-group">
+              <label for="foodFat">Fat (g)</label>
+              <input type="number" id="foodFat" required placeholder="3.6" min="0" step="0.1">
+            </div>
+            <div class="form-group">
+              <label for="foodGI">Glycemic Index</label>
+              <input type="number" id="foodGI" required placeholder="0" min="0" max="100">
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Add Food</button>
+          </form>
+
+          <!-- Foods List -->
+          <h2>All Foods</h2>
+          <div id="foodsList"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Edit Modal -->
+  <div id="editModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Edit Food</h2>
+        <span class="close" onclick="closeModal('editModal')">&times;</span>
+      </div>
+      <form id="editFoodForm">
+        <input type="hidden" id="editFoodId">
+        <div class="form-group">
+          <label for="editFoodName">Food Name</label>
+          <input type="text" id="editFoodName" required>
+        </div>
+        <div class="form-group">
+          <label for="editFoodCalories">Calories</label>
+          <input type="number" id="editFoodCalories" required min="0">
+        </div>
+        <div class="form-group">
+          <label for="editFoodCarbs">Carbs (g)</label>
+          <input type="number" id="editFoodCarbs" required min="0" step="0.1">
+        </div>
+        <div class="form-group">
+          <label for="editFoodProtein">Protein (g)</label>
+          <input type="number" id="editFoodProtein" required min="0" step="0.1">
+        </div>
+        <div class="form-group">
+          <label for="editFoodFat">Fat (g)</label>
+          <input type="number" id="editFoodFat" required min="0" step="0.1">
+        </div>
+        <div class="form-group">
+          <label for="editFoodGI">Glycemic Index</label>
+          <input type="number" id="editFoodGI" required min="0" max="100">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Save Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 SugarSmart. All rights reserved. | Admin Panel</p>
+    </div>
+  </footer>
+
+  <script>
+    const foodDb = new FoodDatabase();
+
+    function loadFoodsList() {
+      const foods = foodDb.getAllFoods();
+      let html = '<table><thead><tr><th>Name</th><th>Calories</th><th>Carbs</th><th>Protein</th><th>Fat</th><th>GI</th><th>Actions</th></tr></thead><tbody>';
+      
+      foods.forEach(food => {
+        html += `
+          <tr>
+            <td>${food.name}</td>
+            <td>${food.calories}</td>
+            <td>${food.carbs}g</td>
+            <td>${food.protein}g</td>
+            <td>${food.fat}g</td>
+            <td>${food.glycemicIndex}</td>
+            <td>
+              <button class="btn btn-secondary" style="padding: 0.5rem; margin-right: 0.5rem;" onclick="editFood(${food.id})">Edit</button>
+              <button class="btn btn-danger" style="padding: 0.5rem;" onclick="deleteFood(${food.id})">Delete</button>
+            </td>
+          </tr>
+        `;
+      });
+      html += '</tbody></table>';
+      document.getElementById('foodsList').innerHTML = html;
+    }
+
+    function editFood(foodId) {
+      const foods = foodDb.getAllFoods();
+      const food = foods.find(f => f.id == foodId);
+      
+      if (food) {
+        document.getElementById('editFoodId').value = food.id;
+        document.getElementById('editFoodName').value = food.name;
+        document.getElementById('editFoodCalories').value = food.calories;
+        document.getElementById('editFoodCarbs').value = food.carbs;
+        document.getElementById('editFoodProtein').value = food.protein;
+        document.getElementById('editFoodFat').value = food.fat;
+        document.getElementById('editFoodGI').value = food.glycemicIndex;
+        openModal('editModal');
+      }
+    }
+
+    function deleteFood(foodId) {
+      if (confirm('Are you sure you want to delete this food?')) {
+        foodDb.deleteFood(foodId);
+        showAlert('Food deleted successfully', 'success');
+        loadFoodsList();
+      }
+    }
+
+    document.getElementById('addFoodForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const newFood = {
+        name: document.getElementById('foodName').value,
+        calories: parseFloat(document.getElementById('foodCalories').value),
+        carbs: parseFloat(document.getElementById('foodCarbs').value),
+        protein: parseFloat(document.getElementById('foodProtein').value),
+        fat: parseFloat(document.getElementById('foodFat').value),
+        glycemicIndex: parseInt(document.getElementById('foodGI').value)
+      };
+
+      foodDb.addFood(newFood);
+      showAlert('Food added successfully!', 'success');
+      this.reset();
+      loadFoodsList();
+    });
+
+    document.getElementById('editFoodForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const foodId = document.getElementById('editFoodId').value;
+      const updatedFood = {
+        name: document.getElementById('editFoodName').value,
+        calories: parseFloat(document.getElementById('editFoodCalories').value),
+        carbs: parseFloat(document.getElementById('editFoodCarbs').value),
+        protein: parseFloat(document.getElementById('editFoodProtein').value),
+        fat: parseFloat(document.getElementById('editFoodFat').value),
+        glycemicIndex: parseInt(document.getElementById('editFoodGI').value)
+      };
+
+      foodDb.updateFood(foodId, updatedFood);
+      showAlert('Food updated successfully!', 'success');
+      closeModal('editModal');
+      loadFoodsList();
+    });
+
+    document.addEventListener('DOMContentLoaded', loadFoodsList);
+  </script>
+</body>
+</html>

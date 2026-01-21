@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meal Plans - SugarSmart</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body onload="checkLoginStatus()">
+  <!-- Navigation -->
+  <nav>
+    <div class="container">
+      <a href="../index.html" class="logo">🩺 SugarSmart</a>
+      <ul>
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+      <div class="nav-right"></div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main>
+    <div class="container">
+      <div class="dashboard-grid">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+          <h3>Menu</h3>
+          <ul>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="food-search.html">Food Search</a></li>
+            <li><a href="add-meal-log.html">Add Meal Log</a></li>
+            <li><a href="meal-plan.html" class="active">Meal Plans</a></li>
+            <li><a href="reports.html">Reports</a></li>
+            <li><a href="profile-settings.html">Profile Settings</a></li>
+          </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="content">
+          <h1>Meal Plan Templates</h1>
+          <p>Browse our curated meal plans designed for diabetes management. You can follow them or customize according to your preferences.</p>
+
+          <div id="mealPlansContainer"></div>
+
+          <h2 style="margin-top: 3rem;">Create Custom Plan</h2>
+          <form id="customPlanForm" style="max-width: 600px;">
+            <div class="form-group">
+              <label for="planName">Plan Name</label>
+              <input type="text" id="planName" required placeholder="E.g., My Weekly Plan">
+            </div>
+
+            <div class="form-group">
+              <label for="planDescription">Description</label>
+              <textarea id="planDescription" required placeholder="Describe your meal plan"></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="planFoods">Foods (comma-separated)</label>
+              <textarea id="planFoods" required placeholder="Apple, Chicken Breast, Brown Rice"></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="targetCalories">Target Daily Calories</label>
+              <input type="number" id="targetCalories" required placeholder="2000" min="1000">
+            </div>
+
+            <div class="form-group">
+              <label for="targetCarbs">Target Daily Carbs (g)</label>
+              <input type="number" id="targetCarbs" required placeholder="225" min="0" step="1">
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Create Plan</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 SugarSmart. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="../assets/js/main.js"></script>
+  <script>
+    const mealPlans = new MealPlans();
+
+    function loadMealPlans() {
+      const plans = mealPlans.getAllPlans();
+      let html = '<div class="grid">';
+      
+      plans.forEach(plan => {
+        html += `
+          <div class="card">
+            <h3>${plan.name}</h3>
+            <p>${plan.description}</p>
+            <p><strong>Target Calories:</strong> ${plan.targetCalories}</p>
+            <p><strong>Target Carbs:</strong> ${plan.targetCarbs}g</p>
+            <p><strong>Foods:</strong> ${plan.meals.join(', ')}</p>
+            <button class="btn btn-primary" onclick="assignPlan(${plan.id})" style="width: 100%; margin-top: 1rem;">Assign Plan</button>
+          </div>
+        `;
+      });
+      
+      html += '</div>';
+      document.getElementById('mealPlansContainer').innerHTML = html;
+    }
+
+    function assignPlan(planId) {
+      const auth = new Auth();
+      const user = auth.getCurrentUser();
+      
+      if (!user) {
+        showAlert('Please login first', 'error');
+        return;
+      }
+
+      mealPlans.assignPlanToUser(user.id, planId);
+      showAlert('Meal plan assigned successfully!', 'success');
+    }
+
+    document.getElementById('customPlanForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const newPlan = {
+        name: document.getElementById('planName').value,
+        description: document.getElementById('planDescription').value,
+        meals: document.getElementById('planFoods').value.split(',').map(f => f.trim()),
+        targetCalories: parseInt(document.getElementById('targetCalories').value),
+        targetCarbs: parseInt(document.getElementById('targetCarbs').value)
+      };
+
+      mealPlans.addPlan(newPlan);
+      showAlert('Custom meal plan created!', 'success');
+      this.reset();
+      loadMealPlans();
+    });
+
+    document.addEventListener('DOMContentLoaded', loadMealPlans);
+  </script>
+</body>
+</html>

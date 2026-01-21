@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - SugarSmart</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <!-- Navigation -->
+  <nav>
+    <div class="container">
+      <a href="../index.html" class="logo">🩺 SugarSmart</a>
+      <ul>
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+      <div class="nav-right"></div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main>
+    <div class="container">
+      <div class="dashboard-grid">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+          <h3>Menu</h3>
+          <ul>
+            <li><a href="dashboard.html" class="active">Dashboard</a></li>
+            <li><a href="food-search.html">Food Search</a></li>
+            <li><a href="add-meal-log.html">Add Meal Log</a></li>
+            <li><a href="meal-plan.html">Meal Plans</a></li>
+            <li><a href="reports.html">Reports</a></li>
+            <li><a href="profile-settings.html">Profile Settings</a></li>
+          </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="content">
+          <h1>Dashboard</h1>
+          <div id="welcomeMessage"></div>
+
+          <!-- Statistics -->
+          <h2 style="margin-top: 2rem; margin-bottom: 1rem;">Today's Summary</h2>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <h4>Total Calories</h4>
+              <div class="value" id="totalCalories">0</div>
+            </div>
+            <div class="stat-card">
+              <h4>Carbohydrates</h4>
+              <div class="value" id="totalCarbs">0g</div>
+            </div>
+            <div class="stat-card">
+              <h4>Protein</h4>
+              <div class="value" id="totalProtein">0g</div>
+            </div>
+            <div class="stat-card">
+              <h4>Fat</h4>
+              <div class="value" id="totalFat">0g</div>
+            </div>
+          </div>
+
+          <!-- Recent Meals -->
+          <h2 style="margin-top: 2rem; margin-bottom: 1rem;">Today's Meals</h2>
+          <div id="mealsContainer">
+            <p>No meals logged yet. <a href="add-meal-log.html">Add a meal</a></p>
+          </div>
+
+          <!-- Quick Actions -->
+          <h2 style="margin-top: 2rem; margin-bottom: 1rem;">Quick Actions</h2>
+          <div class="grid">
+            <a href="add-meal-log.html" class="card" style="text-decoration: none; color: inherit; cursor: pointer;">
+              <h3>➕ Log Meal</h3>
+              <p>Record what you ate today</p>
+            </a>
+            <a href="food-search.html" class="card" style="text-decoration: none; color: inherit; cursor: pointer;">
+              <h3>🔍 Search Foods</h3>
+              <p>Find nutritional information</p>
+            </a>
+            <a href="meal-plan.html" class="card" style="text-decoration: none; color: inherit; cursor: pointer;">
+              <h3>🥗 Meal Plans</h3>
+              <p>Browse meal plan templates</p>
+            </a>
+            <a href="reports.html" class="card" style="text-decoration: none; color: inherit; cursor: pointer;">
+              <h3>📊 Reports</h3>
+              <p>View your eating history</p>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 SugarSmart. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="../assets/js/main.js"></script>
+  <script>
+    function loadDashboard() {
+      checkLoginStatus();
+      const auth = new Auth();
+      const user = auth.getCurrentUser();
+      const foodDb = new FoodDatabase();
+
+      // Welcome message
+      document.getElementById('welcomeMessage').innerHTML = `
+        <div class="alert alert-info">
+          Welcome back, ${user.fullName}! Keep tracking your meals to maintain healthy blood sugar levels.
+        </div>
+      `;
+
+      // Get today's meals
+      const today = new Date().toISOString().split('T')[0];
+      const meals = foodDb.getMealsByDate(user.id, today);
+
+      // Calculate totals
+      let totalCalories = 0, totalCarbs = 0, totalProtein = 0, totalFat = 0;
+
+      meals.forEach(meal => {
+        totalCalories += meal.calories || 0;
+        totalCarbs += meal.carbs || 0;
+        totalProtein += meal.protein || 0;
+        totalFat += meal.fat || 0;
+      });
+
+      document.getElementById('totalCalories').textContent = totalCalories;
+      document.getElementById('totalCarbs').textContent = totalCarbs.toFixed(1) + 'g';
+      document.getElementById('totalProtein').textContent = totalProtein.toFixed(1) + 'g';
+      document.getElementById('totalFat').textContent = totalFat.toFixed(1) + 'g';
+
+      // Display meals
+      const mealsContainer = document.getElementById('mealsContainer');
+      if (meals.length > 0) {
+        let mealsHTML = '<table><thead><tr><th>Food</th><th>Calories</th><th>Carbs</th><th>Time</th></tr></thead><tbody>';
+        meals.forEach(meal => {
+          mealsHTML += `
+            <tr>
+              <td>${meal.foodName}</td>
+              <td>${meal.calories}</td>
+              <td>${meal.carbs}g</td>
+              <td>${meal.time || 'Not specified'}</td>
+            </tr>
+          `;
+        });
+        mealsHTML += '</tbody></table>';
+        mealsContainer.innerHTML = mealsHTML;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadDashboard);
+  </script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Food Search - SugarSmart</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body onload="checkLoginStatus()">
+  <!-- Navigation -->
+  <nav>
+    <div class="container">
+      <a href="../index.html" class="logo">🩺 SugarSmart</a>
+      <ul>
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+      <div class="nav-right"></div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main>
+    <div class="container">
+      <div class="dashboard-grid">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+          <h3>Menu</h3>
+          <ul>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="food-search.html" class="active">Food Search</a></li>
+            <li><a href="add-meal-log.html">Add Meal Log</a></li>
+            <li><a href="meal-plan.html">Meal Plans</a></li>
+            <li><a href="reports.html">Reports</a></li>
+            <li><a href="profile-settings.html">Profile Settings</a></li>
+          </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="content">
+          <h1>Food Search</h1>
+          <p>Search our food database to find nutritional information for thousands of foods.</p>
+
+          <!-- Search Bar -->
+          <div class="form-group">
+            <label for="searchInput">Search Foods</label>
+            <input type="text" id="searchInput" placeholder="Search by food name..." style="font-size: 1.1rem; padding: 0.8rem;">
+          </div>
+
+          <!-- Search Results -->
+          <div id="searchResults" style="margin-top: 2rem;"></div>
+
+          <!-- Featured Foods -->
+          <h2 style="margin-top: 2rem;">Popular Foods</h2>
+          <div id="popularFoods"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 SugarSmart. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="../assets/js/main.js"></script>
+  <script>
+    const foodDb = new FoodDatabase();
+    const searchInput = document.getElementById('searchInput');
+    const searchResults = document.getElementById('searchResults');
+    const popularFoods = document.getElementById('popularFoods');
+
+    function displayFoods(foods) {
+      if (foods.length === 0) {
+        searchResults.innerHTML = '<p>No foods found. Try a different search.</p>';
+        return;
+      }
+
+      let html = '<table><thead><tr><th>Food</th><th>Calories</th><th>Carbs</th><th>Protein</th><th>Fat</th><th>GI</th></tr></thead><tbody>';
+      foods.forEach(food => {
+        html += `
+          <tr>
+            <td><strong>${food.name}</strong></td>
+            <td>${food.calories}</td>
+            <td>${food.carbs}g</td>
+            <td>${food.protein}g</td>
+            <td>${food.fat}g</td>
+            <td>${food.glycemicIndex}</td>
+          </tr>
+        `;
+      });
+      html += '</tbody></table>';
+      searchResults.innerHTML = html;
+    }
+
+    function displayPopularFoods() {
+      const foods = foodDb.getAllFoods().slice(0, 8);
+      let html = '<div class="grid">';
+      foods.forEach(food => {
+        html += `
+          <div class="card">
+            <h3>${food.name}</h3>
+            <p><strong>Calories:</strong> ${food.calories}</p>
+            <p><strong>Carbs:</strong> ${food.carbs}g</p>
+            <p><strong>Protein:</strong> ${food.protein}g</p>
+            <p><strong>Fat:</strong> ${food.fat}g</p>
+            <p><strong>Glycemic Index:</strong> ${food.glycemicIndex}</p>
+          </div>
+        `;
+      });
+      html += '</div>';
+      popularFoods.innerHTML = html;
+    }
+
+    searchInput.addEventListener('input', (e) => {
+      const query = e.target.value.trim();
+      if (query.length > 0) {
+        const results = foodDb.searchFoods(query);
+        displayFoods(results);
+      } else {
+        searchResults.innerHTML = '';
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', displayPopularFoods);
+  </script>
+</body>
+</html>

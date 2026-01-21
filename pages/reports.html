@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports - SugarSmart</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body onload="checkLoginStatus()">
+  <!-- Navigation -->
+  <nav>
+    <div class="container">
+      <a href="../index.html" class="logo">🩺 SugarSmart</a>
+      <ul>
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+      <div class="nav-right"></div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main>
+    <div class="container">
+      <div class="dashboard-grid">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+          <h3>Menu</h3>
+          <ul>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="food-search.html">Food Search</a></li>
+            <li><a href="add-meal-log.html">Add Meal Log</a></li>
+            <li><a href="meal-plan.html">Meal Plans</a></li>
+            <li><a href="reports.html" class="active">Reports</a></li>
+            <li><a href="profile-settings.html">Profile Settings</a></li>
+          </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="content">
+          <h1>Your Reports</h1>
+          <p>View your eating habits and nutritional trends over time.</p>
+
+          <!-- Report Filters -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem;">
+            <div class="form-group">
+              <label for="startDate">Start Date</label>
+              <input type="date" id="startDate">
+            </div>
+            <div class="form-group">
+              <label for="endDate">End Date</label>
+              <input type="date" id="endDate">
+            </div>
+          </div>
+
+          <button onclick="generateReport()" class="btn btn-primary">Generate Report</button>
+
+          <!-- Weekly Stats -->
+          <h2 style="margin-top: 2rem;">Weekly Summary</h2>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <h4>Total Meals</h4>
+              <div class="value" id="weeklyMeals">0</div>
+            </div>
+            <div class="stat-card">
+              <h4>Avg Calories/Day</h4>
+              <div class="value" id="avgCalories">0</div>
+            </div>
+            <div class="stat-card">
+              <h4>Avg Carbs/Day</h4>
+              <div class="value" id="avgCarbs">0g</div>
+            </div>
+            <div class="stat-card">
+              <h4>Consistency</h4>
+              <div class="value" id="consistency">0%</div>
+            </div>
+          </div>
+
+          <!-- Meal History -->
+          <h2 style="margin-top: 2rem;">Meal History</h2>
+          <div id="mealHistory"></div>
+
+          <!-- Daily Breakdown -->
+          <h2 style="margin-top: 2rem;">Daily Breakdown</h2>
+          <div id="dailyBreakdown"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 SugarSmart. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="../assets/js/main.js"></script>
+  <script>
+    const auth = new Auth();
+    const foodDb = new FoodDatabase();
+
+    // Set date range to last 7 days
+    const endDate = new Date();
+    const startDate = new Date(endDate.getTime() - 7 * 24 * 60 * 60 * 1000);
+    document.getElementById('startDate').valueAsDate = startDate;
+    document.getElementById('endDate').valueAsDate = endDate;
+
+    function generateReport() {
+      const user = auth.getCurrentUser();
+      const start = document.getElementById('startDate').value;
+      const end = document.getElementById('endDate').value;
+
+      if (!start || !end) {
+        showAlert('Please select both dates', 'error');
+        return;
+      }
+
+      const meals = foodDb.getUserMeals(user.id).filter(meal => {
+        return meal.date >= start && meal.date <= end;
+      });
+
+      let totalCalories = 0, totalCarbs = 0, totalProtein = 0, totalFat = 0;
+      const dailyData = {};
+
+      meals.forEach(meal => {
+        const date = meal.date;
+        if (!dailyData[date]) {
+          dailyData[date] = { calories: 0, carbs: 0, protein: 0, fat: 0, meals: 0 };
+        }
+        dailyData[date].calories += meal.calories || 0;
+        dailyData[date].carbs += meal.carbs || 0;
+        dailyData[date].protein += meal.protein || 0;
+        dailyData[date].fat += meal.fat || 0;
+        dailyData[date].meals += 1;
+
+        totalCalories += meal.calories || 0;
+        totalCarbs += meal.carbs || 0;
+        totalProtein += meal.protein || 0;
+        totalFat += meal.fat || 0;
+      });
+
+      const daysCount = Math.ceil((new Date(end) - new Date(start)) / (1000 * 60 * 60 * 24)) + 1;
+      const daysWithMeals = Object.keys(dailyData).length;
+
+      // Update stats
+      document.getElementById('weeklyMeals').textContent = meals.length;
+      document.getElementById('avgCalories').textContent = Math.round(totalCalories / daysCount);
+      document.getElementById('avgCarbs').textContent = Math.round(totalCarbs / daysCount) + 'g';
+      document.getElementById('consistency').textContent = Math.round((daysWithMeals / daysCount) * 100) + '%';
+
+      // Meal history
+      let mealHistoryHTML = '<table><thead><tr><th>Date</th><th>Food</th><th>Calories</th><th>Carbs</th></tr></thead><tbody>';
+      meals.reverse().forEach(meal => {
+        mealHistoryHTML += `
+          <tr>
+            <td>${formatDate(meal.date)}</td>
+            <td>${meal.foodName}</td>
+            <td>${meal.calories}</td>
+            <td>${meal.carbs}g</td>
+          </tr>
+        `;
+      });
+      mealHistoryHTML += '</tbody></table>';
+      document.getElementById('mealHistory').innerHTML = mealHistoryHTML;
+
+      // Daily breakdown
+      let dailyHTML = '<table><thead><tr><th>Date</th><th>Meals</th><th>Calories</th><th>Carbs</th></tr></thead><tbody>';
+      Object.keys(dailyData).sort().reverse().forEach(date => {
+        const data = dailyData[date];
+        dailyHTML += `
+          <tr>
+            <td>${formatDate(date)}</td>
+            <td>${data.meals}</td>
+            <td>${Math.round(data.calories)}</td>
+            <td>${Math.round(data.carbs)}g</td>
+          </tr>
+        `;
+      });
+      dailyHTML += '</tbody></table>';
+      document.getElementById('dailyBreakdown').innerHTML = dailyHTML;
+    }
+
+    document.addEventListener('DOMContentLoaded', generateReport);
+  </script>
+</body>
+</html>

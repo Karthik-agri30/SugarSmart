@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Meal Log - SugarSmart</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body onload="checkLoginStatus()">
+  <!-- Navigation -->
+  <nav>
+    <div class="container">
+      <a href="../index.html" class="logo">🩺 SugarSmart</a>
+      <ul>
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+      <div class="nav-right"></div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main>
+    <div class="container">
+      <div class="dashboard-grid">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+          <h3>Menu</h3>
+          <ul>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="food-search.html">Food Search</a></li>
+            <li><a href="add-meal-log.html" class="active">Add Meal Log</a></li>
+            <li><a href="meal-plan.html">Meal Plans</a></li>
+            <li><a href="reports.html">Reports</a></li>
+            <li><a href="profile-settings.html">Profile Settings</a></li>
+          </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="content">
+          <h1>Log a Meal</h1>
+          <p>Track your food intake by logging meals. Select foods from our database or add custom entries.</p>
+
+          <form id="mealLogForm" style="max-width: 600px;">
+            <div class="form-group">
+              <label for="date">Date</label>
+              <input type="date" id="date" required>
+            </div>
+
+            <div class="form-group">
+              <label for="time">Time</label>
+              <input type="time" id="time">
+            </div>
+
+            <div class="form-group">
+              <label for="foodName">Food Name</label>
+              <input type="text" id="foodName" required placeholder="E.g., Chicken Breast">
+            </div>
+
+            <div class="form-group">
+              <label for="quantity">Quantity (grams)</label>
+              <input type="number" id="quantity" required placeholder="100" min="1">
+            </div>
+
+            <div class="form-group">
+              <label for="calories">Calories</label>
+              <input type="number" id="calories" required placeholder="165" min="0">
+            </div>
+
+            <div class="form-group">
+              <label for="carbs">Carbohydrates (g)</label>
+              <input type="number" id="carbs" required placeholder="0" min="0" step="0.1">
+            </div>
+
+            <div class="form-group">
+              <label for="protein">Protein (g)</label>
+              <input type="number" id="protein" required placeholder="31" min="0" step="0.1">
+            </div>
+
+            <div class="form-group">
+              <label for="fat">Fat (g)</label>
+              <input type="number" id="fat" required placeholder="3.6" min="0" step="0.1">
+            </div>
+
+            <div class="form-group">
+              <label for="mealType">Meal Type</label>
+              <select id="mealType" required>
+                <option value="">Select meal type</option>
+                <option value="breakfast">Breakfast</option>
+                <option value="lunch">Lunch</option>
+                <option value="dinner">Dinner</option>
+                <option value="snack">Snack</option>
+              </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Log Meal</button>
+          </form>
+
+          <h2 style="margin-top: 3rem;">Recent Logs</h2>
+          <div id="recentLogs"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 SugarSmart. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="../assets/js/main.js"></script>
+  <script>
+    const auth = new Auth();
+    const foodDb = new FoodDatabase();
+
+    // Set today's date by default
+    document.getElementById('date').valueAsDate = new Date();
+
+    // Load recent logs
+    function loadRecentLogs() {
+      const user = auth.getCurrentUser();
+      const meals = foodDb.getUserMeals(user.id).slice(-5).reverse();
+
+      if (meals.length === 0) {
+        document.getElementById('recentLogs').innerHTML = '<p>No meal logs yet.</p>';
+        return;
+      }
+
+      let html = '<table><thead><tr><th>Date</th><th>Food</th><th>Calories</th><th>Type</th></tr></thead><tbody>';
+      meals.forEach(meal => {
+        html += `
+          <tr>
+            <td>${formatDate(meal.date)}</td>
+            <td>${meal.foodName}</td>
+            <td>${meal.calories}</td>
+            <td>${meal.mealType || 'N/A'}</td>
+          </tr>
+        `;
+      });
+      html += '</tbody></table>';
+      document.getElementById('recentLogs').innerHTML = html;
+    }
+
+    // Handle form submission
+    document.getElementById('mealLogForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const user = auth.getCurrentUser();
+
+      const mealData = {
+        foodName: document.getElementById('foodName').value,
+        date: document.getElementById('date').value,
+        time: document.getElementById('time').value,
+        quantity: parseFloat(document.getElementById('quantity').value),
+        calories: parseFloat(document.getElementById('calories').value),
+        carbs: parseFloat(document.getElementById('carbs').value),
+        protein: parseFloat(document.getElementById('protein').value),
+        fat: parseFloat(document.getElementById('fat').value),
+        mealType: document.getElementById('mealType').value
+      };
+
+      foodDb.addMeal(user.id, mealData);
+      showAlert('Meal logged successfully!', 'success');
+      this.reset();
+      document.getElementById('date').valueAsDate = new Date();
+      loadRecentLogs();
+    });
+
+    document.addEventListener('DOMContentLoaded', loadRecentLogs);
+  </script>
+</body>
+</html>

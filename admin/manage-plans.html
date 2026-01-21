@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Meal Plans - SugarSmart</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <script src="../assets/js/main.js"></script>
+  <script>
+    const auth = new Auth();
+    if (!auth.isLoggedIn() || auth.getCurrentUser().role !== 'admin') {
+      window.location.href = 'admin-login.html';
+    }
+  </script>
+
+  <!-- Navigation -->
+  <nav>
+    <div class="container">
+      <a href="../index.html" class="logo">🩺 SugarSmart</a>
+      <ul>
+        <li><a href="../index.html">Home</a></li>
+        <li style="color: var(--warning-color);"><strong>Admin Panel</strong></li>
+      </ul>
+      <div class="nav-right"></div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main>
+    <div class="container">
+      <div class="dashboard-grid">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+          <h3>Admin Menu</h3>
+          <ul>
+            <li><a href="admin-dashboard.html">Dashboard</a></li>
+            <li><a href="manage-foods.html">Manage Foods</a></li>
+            <li><a href="manage-users.html">Manage Users</a></li>
+            <li><a href="manage-plans.html" class="active">Manage Plans</a></li>
+          </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="content">
+          <h1>Manage Meal Plans</h1>
+
+          <!-- Add Plan Form -->
+          <h2>Create New Plan</h2>
+          <form id="addPlanForm" style="max-width: 600px; margin-bottom: 2rem;">
+            <div class="form-group">
+              <label for="planName">Plan Name</label>
+              <input type="text" id="planName" required placeholder="E.g., Heart-Healthy Plan">
+            </div>
+            <div class="form-group">
+              <label for="planDescription">Description</label>
+              <textarea id="planDescription" required placeholder="Describe the meal plan"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="planFoods">Foods (comma-separated)</label>
+              <textarea id="planFoods" required placeholder="Salmon, Broccoli, Brown Rice"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="planCalories">Target Daily Calories</label>
+              <input type="number" id="planCalories" required placeholder="2000" min="1000">
+            </div>
+            <div class="form-group">
+              <label for="planCarbs">Target Daily Carbs (g)</label>
+              <input type="number" id="planCarbs" required placeholder="225" min="0" step="1">
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Create Plan</button>
+          </form>
+
+          <!-- Plans List -->
+          <h2>All Meal Plans</h2>
+          <div id="plansList"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Edit Modal -->
+  <div id="editModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Edit Meal Plan</h2>
+        <span class="close" onclick="closeModal('editModal')">&times;</span>
+      </div>
+      <form id="editPlanForm">
+        <input type="hidden" id="editPlanId">
+        <div class="form-group">
+          <label for="editPlanName">Plan Name</label>
+          <input type="text" id="editPlanName" required>
+        </div>
+        <div class="form-group">
+          <label for="editPlanDescription">Description</label>
+          <textarea id="editPlanDescription" required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="editPlanFoods">Foods (comma-separated)</label>
+          <textarea id="editPlanFoods" required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="editPlanCalories">Target Daily Calories</label>
+          <input type="number" id="editPlanCalories" required min="1000">
+        </div>
+        <div class="form-group">
+          <label for="editPlanCarbs">Target Daily Carbs (g)</label>
+          <input type="number" id="editPlanCarbs" required min="0" step="1">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Save Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 SugarSmart. All rights reserved. | Admin Panel</p>
+    </div>
+  </footer>
+
+  <script>
+    const mealPlans = new MealPlans();
+
+    function loadPlansList() {
+      const plans = mealPlans.getAllPlans();
+      let html = '<table><thead><tr><th>Name</th><th>Description</th><th>Target Calories</th><th>Foods</th><th>Actions</th></tr></thead><tbody>';
+      
+      plans.forEach(plan => {
+        html += `
+          <tr>
+            <td><strong>${plan.name}</strong></td>
+            <td>${plan.description}</td>
+            <td>${plan.targetCalories}</td>
+            <td>${plan.meals.join(', ')}</td>
+            <td>
+              <button class="btn btn-secondary" style="padding: 0.5rem; margin-right: 0.5rem;" onclick="editPlan(${plan.id})">Edit</button>
+              <button class="btn btn-danger" style="padding: 0.5rem;" onclick="deletePlan(${plan.id})">Delete</button>
+            </td>
+          </tr>
+        `;
+      });
+      html += '</tbody></table>';
+      document.getElementById('plansList').innerHTML = html;
+    }
+
+    function editPlan(planId) {
+      const plans = mealPlans.getAllPlans();
+      const plan = plans.find(p => p.id == planId);
+      
+      if (plan) {
+        document.getElementById('editPlanId').value = plan.id;
+        document.getElementById('editPlanName').value = plan.name;
+        document.getElementById('editPlanDescription').value = plan.description;
+        document.getElementById('editPlanFoods').value = plan.meals.join(', ');
+        document.getElementById('editPlanCalories').value = plan.targetCalories;
+        document.getElementById('editPlanCarbs').value = plan.targetCarbs;
+        openModal('editModal');
+      }
+    }
+
+    function deletePlan(planId) {
+      if (confirm('Are you sure you want to delete this meal plan?')) {
+        mealPlans.deletePlan(planId);
+        showAlert('Meal plan deleted successfully', 'success');
+        loadPlansList();
+      }
+    }
+
+    document.getElementById('addPlanForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const newPlan = {
+        name: document.getElementById('planName').value,
+        description: document.getElementById('planDescription').value,
+        meals: document.getElementById('planFoods').value.split(',').map(f => f.trim()),
+        targetCalories: parseInt(document.getElementById('planCalories').value),
+        targetCarbs: parseInt(document.getElementById('planCarbs').value)
+      };
+
+      mealPlans.addPlan(newPlan);
+      showAlert('Meal plan created successfully!', 'success');
+      this.reset();
+      loadPlansList();
+    });
+
+    document.getElementById('editPlanForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const planId = document.getElementById('editPlanId').value;
+      const updatedPlan = {
+        name: document.getElementById('editPlanName').value,
+        description: document.getElementById('editPlanDescription').value,
+        meals: document.getElementById('editPlanFoods').value.split(',').map(f => f.trim()),
+        targetCalories: parseInt(document.getElementById('editPlanCalories').value),
+        targetCarbs: parseInt(document.getElementById('editPlanCarbs').value)
+      };
+
+      mealPlans.updatePlan(planId, updatedPlan);
+      showAlert('Meal plan updated successfully!', 'success');
+      closeModal('editModal');
+      loadPlansList();
+    });
+
+    document.addEventListener('DOMContentLoaded', function() {
+      loadPlansList();
+      setupNavigation();
+    });
+  </script>
+</body>
+</html>
